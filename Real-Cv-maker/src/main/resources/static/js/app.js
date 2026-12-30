@@ -8,29 +8,67 @@
         location: "Brooklyn, NY",
         website: "jordandavis.design",
         summary: "Curious product designer focused on making digital experiences feel effortless. I bring clarity to complex problems and care deeply about the details.",
-        skills: "Figma, Prototyping, Design systems, Research, Accessibility",
+        skills: ["Figma", "Prototyping", "Design systems", "Research", "Accessibility"],
         template: "modern",
+        hiddenSections: [],
+        hiddenFields: [],
+        customContacts: [],
+        customSections: [],
         experience: [
-            { role: "Senior Product Designer", company: "Brightside Studio", dates: "2022 — Now", description: "Led the redesign of a core customer journey, improving activation by 28%." },
-            { role: "Product Designer", company: "Northstar", dates: "2019 — 2022", description: "Built accessible, responsive experiences for a growing product team." }
+            { role: "Senior Product Designer", company: "Brightside Studio", dates: "2022 — Now", highlights: ["Led the redesign of a core customer journey, improving activation by 28%."] },
+            { role: "Product Designer", company: "Northstar", dates: "2019 — 2022", highlights: ["Built accessible, responsive experiences for a growing product team."] }
         ],
-        education: [{ degree: "BFA, Communication Design", school: "Parsons School of Design", dates: "2019", description: "" }]
+        education: [{ degree: "BFA, Communication Design", school: "Parsons School of Design", dates: "2019", highlights: [] }]
     };
     const form = document.getElementById("cv-form");
     const preview = document.getElementById("resume-preview");
     const builder = document.getElementById("builder");
     const landingSections = [...document.querySelectorAll(".hero, .how-section, .templates-section, .cta-band")];
-    const safeLoad = () => {
+    const sectionNames = { personal: "Personal information", profile: "Profile", experience: "Experience", education: "Education", skills: "Skills" };
+
+    function loadData() {
         try {
             const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-            return saved && typeof saved === "object" ? { ...defaults, ...saved } : { ...defaults };
+            if (!saved || typeof saved !== "object") return { ...defaults };
+            const data = { ...defaults, ...saved };
+            data.skills = Array.isArray(data.skills)
+                ? data.skills.map(String)
+                : String(data.skills || "").split(",").map(skill => skill.trim()).filter(Boolean);
+            const migrateEntries = entries => Array.isArray(entries) ? entries.map(item => ({
+                ...item,
+                highlights: Array.isArray(item.highlights)
+                    ? item.highlights
+                    : (item.description ? [item.description] : [])
+            })) : [];
+            data.experience = migrateEntries(data.experience);
+            data.education = migrateEntries(data.education);
+            data.hiddenSections = Array.isArray(data.hiddenSections) ? data.hiddenSections : [];
+            data.hiddenFields = Array.isArray(data.hiddenFields) ? data.hiddenFields : [];
+            data.customContacts = Array.isArray(data.customContacts) ? data.customContacts : [];
+            data.customSections = Array.isArray(data.customSections) ? data.customSections : [];
+            return data;
         } catch (error) {
             return { ...defaults };
         }
-    };
-    let data = safeLoad();
+    }
+
+    let data = loadData();
     const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-    const fields = ["name", "title", "email", "phone", "location", "website", "summary", "skills"];
+    const fields = ["name", "title", "email", "phone", "location", "website", "summary"];
+
+    function section(title, content) {
+        if (!content) return "";
+        return `<section class="resume-section"><h3>${escapeHtml(title)}</h3>${content}</section>`;
+    }
+
+    function itemMarkup(item, heading, organization) {
+        const highlights = Array.isArray(item.highlights) ? item.highlights.filter(point => point.trim()) : [];
+        const legacyDescription = !Array.isArray(item.highlights) && item.description ? `<p>${escapeHtml(item.description)}</p>` : "";
+        if (!heading && !organization && !highlights.length && !legacyDescription) return "";
+        const meta = [organization, item.place, item.dates].filter(Boolean).join(" · ");
+        const points = highlights.length ? `<ul class="resume-bullets">${highlights.map(point => `<li>${escapeHtml(point)}</li>`).join("")}</ul>` : legacyDescription;
+        return `<div class="resume-item">${heading ? `<h4>${escapeHtml(heading)}</h4>` : ""}${meta ? `<div class="resume-item-meta">${escapeHtml(meta)}</div>` : ""}${points}</div>`;
+    }
 
     function renderEntryList(kind) {
         const list = document.getElementById(`${kind}-list`);
@@ -38,45 +76,94 @@
         data[kind].forEach((item, index) => {
             const card = document.createElement("div");
             card.className = "entry-card";
+            const points = item.highlights.map((point, pointIndex) =>
+                `<div class="custom-point-row"><input data-bullet-kind="${kind}" data-index="${index}" data-bullet-index="${pointIndex}" value="${escapeHtml(point)}" aria-label="${kind === "experience" ? "Achievement" : "Education detail"}" placeholder="${kind === "experience" ? "Describe an achievement" : "Add a highlight"}"><button type="button" class="entry-remove" data-remove-bullet="${kind}" data-index="${index}" data-bullet-index="${pointIndex}" aria-label="Remove point">Remove ×</button></div>`
+            ).join("");
             card.innerHTML = kind === "experience"
-                ? `<button type="button" class="entry-remove" aria-label="Remove experience">Remove ×</button>
+                ? `<button type="button" class="entry-remove" data-remove-entry="${kind}" data-index="${index}" aria-label="Remove experience">Remove ×</button>
                    <label>Job title<input data-entry="${kind}" data-index="${index}" data-key="role" value="${escapeHtml(item.role)}" placeholder="Job title"></label>
                    <label>Company<input data-entry="${kind}" data-index="${index}" data-key="company" value="${escapeHtml(item.company)}" placeholder="Company"></label>
                    <div class="input-row"><label>Dates<input data-entry="${kind}" data-index="${index}" data-key="dates" value="${escapeHtml(item.dates)}" placeholder="2022 — Now"></label><label>Location<input data-entry="${kind}" data-index="${index}" data-key="place" value="${escapeHtml(item.place)}" placeholder="City (optional)"></label></div>
-                   <label>What did you do?<textarea rows="2" data-entry="${kind}" data-index="${index}" data-key="description" placeholder="A few results or responsibilities">${escapeHtml(item.description)}</textarea></label>`
-                : `<button type="button" class="entry-remove" aria-label="Remove education">Remove ×</button>
+                   <div class="points-label">Achievements / points</div><div class="entry-points">${points}</div><button type="button" class="add-button" data-add-bullet="${kind}" data-index="${index}">＋ Add point</button>`
+                : `<button type="button" class="entry-remove" data-remove-entry="${kind}" data-index="${index}" aria-label="Remove education">Remove ×</button>
                    <label>Degree / qualification<input data-entry="${kind}" data-index="${index}" data-key="degree" value="${escapeHtml(item.degree)}" placeholder="Degree or qualification"></label>
                    <label>School<input data-entry="${kind}" data-index="${index}" data-key="school" value="${escapeHtml(item.school)}" placeholder="School or institution"></label>
                    <div class="input-row"><label>Dates<input data-entry="${kind}" data-index="${index}" data-key="dates" value="${escapeHtml(item.dates)}" placeholder="2019 — 2022"></label><label>Location<input data-entry="${kind}" data-index="${index}" data-key="place" value="${escapeHtml(item.place)}" placeholder="City (optional)"></label></div>
-                   <label>Details<textarea rows="2" data-entry="${kind}" data-index="${index}" data-key="description" placeholder="Optional highlights">${escapeHtml(item.description)}</textarea></label>`;
-            card.querySelector(".entry-remove").addEventListener("click", () => {
-                data[kind].splice(index, 1);
-                renderEntryList(kind);
-                saveAndRender();
-            });
+                   <div class="points-label">Highlights / points</div><div class="entry-points">${points}</div><button type="button" class="add-button" data-add-bullet="${kind}" data-index="${index}">＋ Add point</button>`;
             list.appendChild(card);
         });
     }
 
-    function section(title, content) {
-        if (!content) return "";
-        return `<section class="resume-section"><h3>${title}</h3>${content}</section>`;
+    function renderSkills() {
+        const list = document.getElementById("skills-list");
+        list.innerHTML = "";
+        data.skills.forEach((skill, index) => {
+            const row = document.createElement("div");
+            row.className = "skill-editor-row";
+            row.innerHTML = `<input data-skill-index="${index}" aria-label="Skill ${index + 1}" value="${escapeHtml(skill)}" placeholder="e.g. Communication"><button type="button" class="entry-remove" data-remove-skill="${index}" aria-label="Remove skill">Remove ×</button>`;
+            list.appendChild(row);
+        });
     }
 
-    function itemMarkup(item, heading, organization) {
-        if (!heading && !organization && !item.description) return "";
-        const meta = [organization, item.place, item.dates].filter(Boolean).join(" · ");
-        return `<div class="resume-item">${heading ? `<h4>${escapeHtml(heading)}</h4>` : ""}${meta ? `<div class="resume-item-meta">${escapeHtml(meta)}</div>` : ""}${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}</div>`;
+    function renderCustomContacts() {
+        const list = document.getElementById("custom-contact-fields");
+        list.innerHTML = data.customContacts.map((contact, index) =>
+            `<div class="custom-contact-row">
+                <label>${escapeHtml(contact.label || "Contact detail")}<input data-contact-index="${index}" data-contact-key="value" value="${escapeHtml(contact.value)}" placeholder="Add details"></label>
+                <button type="button" class="entry-remove" data-remove-contact="${index}" aria-label="Remove contact detail">Remove ×</button>
+            </div>`
+        ).join("");
+    }
+
+    function renderCustomSections() {
+        const list = document.getElementById("custom-sections-list");
+        list.innerHTML = "";
+        data.customSections.forEach((custom, index) => {
+            const fieldset = document.createElement("fieldset");
+            fieldset.className = "form-block custom-section-editor";
+            fieldset.innerHTML = `<legend><input class="custom-section-title" data-custom-section="${index}" value="${escapeHtml(custom.title)}" aria-label="Section name" placeholder="Section name"><button type="button" class="section-remove" data-remove-custom-section="${index}">Remove section ×</button></legend>
+                <div class="custom-points">${custom.items.map((item, itemIndex) => `<div class="custom-point-row"><input data-custom-section="${index}" data-custom-item="${itemIndex}" value="${escapeHtml(item)}" aria-label="Section point" placeholder="Add a point"><button type="button" class="entry-remove" data-remove-custom-item="${index}" data-item-index="${itemIndex}" aria-label="Remove point">Remove ×</button></div>`).join("")}</div>
+                <button type="button" class="add-button" data-add-custom-item="${index}">＋ Add point</button>`;
+            list.appendChild(fieldset);
+        });
+    }
+
+    function renderSectionManager() {
+        const manager = document.getElementById("section-manager");
+        const hidden = data.hiddenSections.filter(name => sectionNames[name]);
+        const hiddenFields = data.hiddenFields.filter(name => sectionNames[name] === undefined && ["email", "phone", "location", "website"].includes(name));
+        manager.innerHTML = [
+            ...hidden.map(name => `<button type="button" class="restore-button" data-restore-section="${name}">＋ Restore ${escapeHtml(sectionNames[name])}</button>`),
+            ...hiddenFields.map(name => `<button type="button" class="restore-button" data-restore-field="${name}">＋ Restore ${escapeHtml(name)}</button>`)
+        ].join("");
+        document.querySelectorAll("[data-section]").forEach(element => {
+            element.hidden = data.hiddenSections.includes(element.dataset.section);
+        });
+        document.querySelectorAll("[data-contact-field]").forEach(element => {
+            element.hidden = data.hiddenFields.includes(element.dataset.contactField);
+        });
     }
 
     function renderPreview() {
-        const contact = [data.email, data.phone, data.location, data.website].filter(Boolean)
-            .map(value => `<span>${escapeHtml(value)}</span>`).join("");
+        const contactItems = ["email", "phone", "location", "website"]
+            .filter(key => !data.hiddenFields.includes(key) && data[key])
+            .map(key => data[key]);
+        data.customContacts.forEach(contact => {
+            if (contact.value) contactItems.push(contact.value);
+        });
+        const contact = contactItems.map(value => `<span>${escapeHtml(value)}</span>`).join("");
         const experience = data.experience.map(item => itemMarkup(item, item.role, item.company)).join("");
         const education = data.education.map(item => itemMarkup(item, item.degree, item.school)).join("");
-        const skills = data.skills.split(",").map(skill => skill.trim()).filter(Boolean)
+        const skills = data.skills.filter(skill => skill.trim())
             .map(skill => `<span class="skill-chip">${escapeHtml(skill)}</span>`).join("");
         const about = data.summary.trim() ? `<p>${escapeHtml(data.summary)}</p>` : "";
+        const customSections = data.customSections.map(custom => {
+            const points = custom.items.filter(item => item.trim())
+                .map(item => `<li>${escapeHtml(item)}</li>`).join("");
+            return custom.title.trim() && !data.hiddenSections.includes(`custom-${custom.id}`)
+                ? section(custom.title, points ? `<ul class="resume-bullets">${points}</ul>` : "")
+                : "";
+        }).join("");
         preview.className = `resume-preview template-${data.template}`;
         preview.innerHTML = `<header class="resume-header">
                 <h1 class="resume-name">${escapeHtml(data.name) || "Your name"}</h1>
@@ -84,8 +171,13 @@
                 ${contact ? `<div class="resume-contact">${contact}</div>` : ""}
             </header>
             <div class="resume-content">
-                <div>${section("Profile", about)}${section("Experience", experience)}${section("Education", education)}</div>
-                <aside>${section("Skills", skills)}${data.location ? section("Location", `<p>${escapeHtml(data.location)}</p>`) : ""}</aside>
+                <div>
+                    ${!data.hiddenSections.includes("profile") ? section("Profile", about) : ""}
+                    ${!data.hiddenSections.includes("experience") ? section("Experience", experience) : ""}
+                    ${!data.hiddenSections.includes("education") ? section("Education", education) : ""}
+                    ${customSections}
+                </div>
+                <aside>${!data.hiddenSections.includes("skills") ? section("Skills", skills) : ""}</aside>
             </div>`;
     }
 
@@ -106,23 +198,126 @@
             saveAndRender();
         });
     });
+
     ["experience", "education"].forEach(renderEntryList);
+    renderSkills();
+    renderCustomContacts();
+    renderCustomSections();
+    renderSectionManager();
+
     document.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
         const kind = button.dataset.add;
         data[kind].push(kind === "experience"
-            ? { role: "", company: "", dates: "", place: "", description: "" }
-            : { degree: "", school: "", dates: "", place: "", description: "" });
+            ? { role: "", company: "", dates: "", place: "", highlights: [] }
+            : { degree: "", school: "", dates: "", place: "", highlights: [] });
         renderEntryList(kind);
         saveAndRender();
-        const inputs = document.querySelectorAll(`[data-entry="${kind}"]`);
-        inputs[inputs.length - (kind === "experience" ? 5 : 5)]?.focus();
+        document.querySelector(`#${kind}-list .entry-card:last-child [data-entry="${kind}"]`)?.focus();
     }));
+
     form.addEventListener("input", event => {
         const target = event.target;
-        if (!target.matches("[data-entry]")) return;
-        data[target.dataset.entry][Number(target.dataset.index)][target.dataset.key] = target.value;
+        if (target.matches("[data-entry]")) {
+            data[target.dataset.entry][Number(target.dataset.index)][target.dataset.key] = target.value;
+        } else if (target.matches("[data-bullet-kind]")) {
+            data[target.dataset.bulletKind][Number(target.dataset.index)].highlights[Number(target.dataset.bulletIndex)] = target.value;
+        } else if (target.matches("[data-skill-index]")) {
+            data.skills[Number(target.dataset.skillIndex)] = target.value;
+        } else if (target.matches("[data-contact-index]")) {
+            data.customContacts[Number(target.dataset.contactIndex)][target.dataset.contactKey] = target.value;
+        } else if (target.matches(".custom-section-title")) {
+            data.customSections[Number(target.dataset.customSection)].title = target.value;
+        } else if (target.matches("[data-custom-section][data-custom-item]")) {
+            data.customSections[Number(target.dataset.customSection)].items[Number(target.dataset.customItem)] = target.value;
+        } else {
+            return;
+        }
         saveAndRender();
     });
+
+    form.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.hasAttribute("data-remove-entry")) {
+            data[button.dataset.removeEntry].splice(Number(button.dataset.index), 1);
+            renderEntryList(button.dataset.removeEntry);
+        } else if (button.hasAttribute("data-add-bullet")) {
+            data[button.dataset.addBullet][Number(button.dataset.index)].highlights.push("");
+            renderEntryList(button.dataset.addBullet);
+            const points = form.querySelectorAll(`[data-bullet-kind="${button.dataset.addBullet}"][data-index="${button.dataset.index}"]`);
+            points[points.length - 1]?.focus();
+        } else if (button.hasAttribute("data-remove-bullet")) {
+            data[button.dataset.removeBullet][Number(button.dataset.index)].highlights.splice(Number(button.dataset.bulletIndex), 1);
+            renderEntryList(button.dataset.removeBullet);
+        } else if (button.hasAttribute("data-remove-skill")) {
+            data.skills.splice(Number(button.dataset.removeSkill), 1);
+            renderSkills();
+        } else if (button.hasAttribute("data-remove-contact")) {
+            data.customContacts.splice(Number(button.dataset.removeContact), 1);
+            renderCustomContacts();
+        } else if (button.hasAttribute("data-remove-custom-section")) {
+            data.customSections.splice(Number(button.dataset.removeCustomSection), 1);
+            renderCustomSections();
+        } else if (button.hasAttribute("data-remove-custom-item")) {
+            data.customSections[Number(button.dataset.removeCustomItem)].items.splice(Number(button.dataset.itemIndex), 1);
+            renderCustomSections();
+        } else if (button.hasAttribute("data-add-custom-item")) {
+            data.customSections[Number(button.dataset.addCustomItem)].items.push("");
+            renderCustomSections();
+            const rows = form.querySelectorAll(`[data-custom-section="${button.dataset.addCustomItem}"][data-custom-item]`);
+            rows[rows.length - 1]?.focus();
+        } else if (button.hasAttribute("data-remove-section")) {
+            const sectionName = button.dataset.removeSection;
+            if (!data.hiddenSections.includes(sectionName)) data.hiddenSections.push(sectionName);
+            renderSectionManager();
+        } else if (button.hasAttribute("data-restore-section")) {
+            data.hiddenSections = data.hiddenSections.filter(name => name !== button.dataset.restoreSection);
+            renderSectionManager();
+        } else if (button.hasAttribute("data-hide-field")) {
+            data.hiddenFields.push(button.dataset.hideField);
+            renderSectionManager();
+        } else if (button.hasAttribute("data-restore-field")) {
+            data.hiddenFields = data.hiddenFields.filter(name => name !== button.dataset.restoreField);
+            renderSectionManager();
+        } else {
+            return;
+        }
+        saveAndRender();
+    });
+
+    document.getElementById("add-skill").addEventListener("click", () => {
+        data.skills.push("");
+        renderSkills();
+        saveAndRender();
+        document.querySelector("#skills-list .skill-editor-row:last-child input")?.focus();
+    });
+    document.getElementById("add-custom-section").addEventListener("click", () => {
+        const titleInput = document.getElementById("custom-section-name");
+        const title = titleInput.value.trim();
+        if (!title) {
+            titleInput.focus();
+            return;
+        }
+        data.customSections.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, items: [""] });
+        titleInput.value = "";
+        renderCustomSections();
+        saveAndRender();
+        document.querySelector("#custom-sections-list .custom-section-editor:last-child [data-custom-item]")?.focus();
+    });
+    document.getElementById("add-contact-field").addEventListener("click", () => {
+        const labelInput = document.getElementById("custom-contact-label");
+        const label = labelInput.value.trim();
+        if (!label) {
+            labelInput.focus();
+            return;
+        }
+        data.customContacts.push({ label, value: "" });
+        labelInput.value = "";
+        renderCustomContacts();
+        saveAndRender();
+        document.querySelector("#custom-contact-fields .custom-contact-row:last-child input")?.focus();
+    });
+
     document.querySelectorAll("[data-template]").forEach(button => button.addEventListener("click", () => setTemplate(button.dataset.template)));
     document.querySelectorAll("[data-template-link]").forEach(button => button.addEventListener("click", () => {
         setTemplate(button.dataset.templateLink);
@@ -132,18 +327,21 @@
         event.preventDefault();
         showBuilder();
     }));
+
     function setTemplate(template) {
         if (!["modern", "classic", "editorial"].includes(template)) return;
         data.template = template;
         document.querySelectorAll("[data-template]").forEach(button => button.classList.toggle("active", button.dataset.template === template));
         saveAndRender();
     }
+
     function showBuilder() {
         landingSections.forEach(section => section.classList.add("is-hidden"));
         builder.hidden = false;
         builder.scrollIntoView({ behavior: "smooth", block: "start" });
         history.replaceState(null, "", "/builder");
     }
+
     if (window.location.pathname === "/builder") showBuilder();
     document.getElementById("print-button").addEventListener("click", () => window.print());
     setTemplate(data.template);

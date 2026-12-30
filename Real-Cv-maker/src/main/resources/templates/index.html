@@ -93,16 +93,29 @@
                 <div class="editor-divider"></div>
                 <div class="editor-top"><span class="editor-step">02</span><div><b>Your details</b><small>A little about you and your work</small></div></div>
                 <form id="cv-form" autocomplete="on">
-                    <fieldset class="form-block"><legend>Personal information</legend>
+                    <fieldset class="form-block" data-section="personal"><legend>Personal information <button class="section-remove" type="button" data-remove-section="personal">Remove section ×</button></legend>
                         <label>Full name<input name="name" placeholder="e.g. Jordan Davis"></label>
                         <label>Professional title<input name="title" placeholder="e.g. Product Designer"></label>
-                        <div class="input-row"><label>Email<input name="email" type="email" placeholder="you@example.com"></label><label>Phone<input name="phone" type="tel" placeholder="+1 555 123 4567"></label></div>
-                        <div class="input-row"><label>Location<input name="location" placeholder="City, Country"></label><label>Website / LinkedIn<input name="website" placeholder="yourwebsite.com"></label></div>
+                        <div class="input-row">
+                            <div class="editable-field" data-contact-field="email"><label>Email<input name="email" type="email" placeholder="you@example.com"></label><button type="button" class="field-remove" data-hide-field="email" aria-label="Remove email field">Remove</button></div>
+                            <div class="editable-field" data-contact-field="phone"><label>Phone<input name="phone" type="tel" placeholder="+1 555 123 4567"></label><button type="button" class="field-remove" data-hide-field="phone" aria-label="Remove phone field">Remove</button></div>
+                        </div>
+                        <div class="input-row">
+                            <div class="editable-field" data-contact-field="location"><label>Location<input name="location" placeholder="City, Country"></label><button type="button" class="field-remove" data-hide-field="location" aria-label="Remove location field">Remove</button></div>
+                            <div class="editable-field" data-contact-field="website"><label>Website / LinkedIn<input name="website" placeholder="yourwebsite.com"></label><button type="button" class="field-remove" data-hide-field="website" aria-label="Remove website field">Remove</button></div>
+                        </div>
+                        <div id="custom-contact-fields"></div>
+                        <div class="custom-contact-form"><input id="custom-contact-label" aria-label="Contact detail name" placeholder="e.g. GitHub, Portfolio"><button type="button" class="add-button" id="add-contact-field">＋ Add contact detail</button></div>
                     </fieldset>
-                    <fieldset class="form-block"><legend>Profile</legend><label>Professional summary<textarea name="summary" rows="4" placeholder="A few sentences about what you do, what you’re great at, and what you’re looking for."></textarea></label></fieldset>
-                    <fieldset class="form-block"><legend>Experience <span class="legend-muted">· most recent first</span></legend><div id="experience-list"></div><button type="button" class="add-button" data-add="experience">＋ Add experience</button></fieldset>
-                    <fieldset class="form-block"><legend>Education</legend><div id="education-list"></div><button type="button" class="add-button" data-add="education">＋ Add education</button></fieldset>
-                    <fieldset class="form-block"><legend>Skills</legend><label>Separate skills with commas<textarea name="skills" rows="3" placeholder="Figma, User research, Prototyping, Collaboration"></textarea></label></fieldset>
+                    <fieldset class="form-block" data-section="profile"><legend>Profile <button class="section-remove" type="button" data-remove-section="profile">Remove section ×</button></legend><label>Professional summary<textarea name="summary" rows="4" placeholder="A few sentences about what you do, what you’re great at, and what you’re looking for."></textarea></label></fieldset>
+                    <fieldset class="form-block" data-section="experience"><legend>Experience <span class="legend-muted">· most recent first</span><button class="section-remove" type="button" data-remove-section="experience">Remove section ×</button></legend><div id="experience-list"></div><button type="button" class="add-button" data-add="experience">＋ Add experience</button></fieldset>
+                    <fieldset class="form-block" data-section="education"><legend>Education <button class="section-remove" type="button" data-remove-section="education">Remove section ×</button></legend><div id="education-list"></div><button type="button" class="add-button" data-add="education">＋ Add education</button></fieldset>
+                    <fieldset class="form-block" data-section="skills"><legend>Skills <button class="section-remove" type="button" data-remove-section="skills">Remove section ×</button></legend><p class="field-help">Add or remove skills one by one.</p><div id="skills-list" class="skills-editor"></div><button type="button" class="add-button" id="add-skill">＋ Add skill</button></fieldset>
+                    <div class="section-manager">
+                        <div id="section-manager"></div>
+                        <div class="custom-section-form"><input id="custom-section-name" aria-label="New section name" placeholder="e.g. Projects, Awards, Languages"><button type="button" class="add-button" id="add-custom-section">＋ Add custom section</button></div>
+                        <div id="custom-sections-list"></div>
+                    </div>
                 </form>
                 <div class="privacy-note"><span>♧</span><span><b>Your info stays yours.</b><br>Everything is stored only on this device, in your browser.</span></div>
             </div>
