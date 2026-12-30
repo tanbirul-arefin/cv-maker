@@ -25,6 +25,28 @@
     const builder = document.getElementById("builder");
     const landingSections = [...document.querySelectorAll(".hero, .how-section, .templates-section, .cta-band")];
     const sectionNames = { personal: "Personal information", profile: "Profile", experience: "Experience", education: "Education", skills: "Skills" };
+    const templates = [
+        { id: "modern", name: "Modern", description: "Clean & confident", layout: "modern" },
+        { id: "classic", name: "Classic", description: "Timeless & clear", layout: "classic" },
+        { id: "editorial", name: "Editorial", description: "Distinct & considered", layout: "editorial" },
+        { id: "stockholm", name: "Stockholm", description: "Quiet & minimal", layout: "minimal" },
+        { id: "executive", name: "Executive", description: "Strong & polished", layout: "bold" },
+        { id: "monochrome", name: "Monochrome", description: "Simple black & white", layout: "classic" },
+        { id: "focus", name: "Focus", description: "Made for clarity", layout: "minimal" },
+        { id: "meridian", name: "Meridian", description: "Balanced & modern", layout: "modern" },
+        { id: "horizon", name: "Horizon", description: "A fresh perspective", layout: "editorial" },
+        { id: "studio", name: "Studio", description: "Creative & open", layout: "modern" },
+        { id: "atlas", name: "Atlas", description: "Confident & compact", layout: "bold" },
+        { id: "coastal", name: "Coastal", description: "Soft & approachable", layout: "minimal" },
+        { id: "graphite", name: "Graphite", description: "Professional & neat", layout: "classic" },
+        { id: "evergreen", name: "Evergreen", description: "Natural & grounded", layout: "modern" },
+        { id: "cobalt", name: "Cobalt", description: "Bright & direct", layout: "bold" },
+        { id: "burgundy", name: "Burgundy", description: "Refined & expressive", layout: "editorial" },
+        { id: "sandstone", name: "Sandstone", description: "Warm & minimal", layout: "minimal" },
+        { id: "lavender", name: "Lavender", description: "Gentle & creative", layout: "modern" },
+        { id: "slate", name: "Slate", description: "Structured & calm", layout: "classic" },
+        { id: "coral", name: "Coral", description: "A little more you", layout: "editorial" }
+    ];
 
     function loadData() {
         try {
@@ -144,6 +166,25 @@
         });
     }
 
+    function renderTemplateChoices() {
+        document.getElementById("template-options").innerHTML = templates.map(template =>
+            `<button type="button" class="template-option" data-template="${template.id}" aria-label="Use ${template.name} template">
+                <span class="template-thumb ${template.layout}-thumb" data-template="${template.id}"></span>
+                <span class="template-option-name">${template.name}</span>
+                <small>${template.description}</small>
+            </button>`
+        ).join("");
+        document.getElementById("template-gallery").innerHTML = templates.map(template =>
+            `<button class="gallery-card" type="button" data-template-link="${template.id}" aria-label="Choose ${template.name} template">
+                <span class="gallery-sheet ${template.layout}-sheet" data-template="${template.id}">
+                    <b>YOUR NAME</b><i>${template.name.toUpperCase()} · YOUR TITLE</i><hr>
+                    <span></span><span></span><span></span><span></span>
+                </span>
+                <span class="gallery-label"><b>${template.name}</b><small>${template.description}</small></span>
+            </button>`
+        ).join("");
+    }
+
     function renderPreview() {
         const contactItems = ["email", "phone", "location", "website"]
             .filter(key => !data.hiddenFields.includes(key) && data[key])
@@ -164,7 +205,9 @@
                 ? section(custom.title, points ? `<ul class="resume-bullets">${points}</ul>` : "")
                 : "";
         }).join("");
-        preview.className = `resume-preview template-${data.template}`;
+        const selectedTemplate = templates.find(template => template.id === data.template) || templates[0];
+        preview.className = `resume-preview template-${selectedTemplate.layout}`;
+        preview.dataset.template = selectedTemplate.id;
         preview.innerHTML = `<header class="resume-header">
                 <h1 class="resume-name">${escapeHtml(data.name) || "Your name"}</h1>
                 ${data.title ? `<p class="resume-title">${escapeHtml(data.title)}</p>` : ""}
@@ -318,7 +361,8 @@
         document.querySelector("#custom-contact-fields .custom-contact-row:last-child input")?.focus();
     });
 
-    document.querySelectorAll("[data-template]").forEach(button => button.addEventListener("click", () => setTemplate(button.dataset.template)));
+    renderTemplateChoices();
+    document.querySelectorAll(".template-option").forEach(button => button.addEventListener("click", () => setTemplate(button.dataset.template)));
     document.querySelectorAll("[data-template-link]").forEach(button => button.addEventListener("click", () => {
         setTemplate(button.dataset.templateLink);
         showBuilder();
@@ -329,9 +373,9 @@
     }));
 
     function setTemplate(template) {
-        if (!["modern", "classic", "editorial"].includes(template)) return;
+        if (!templates.some(option => option.id === template)) return;
         data.template = template;
-        document.querySelectorAll("[data-template]").forEach(button => button.classList.toggle("active", button.dataset.template === template));
+        document.querySelectorAll(".template-option").forEach(button => button.classList.toggle("active", button.dataset.template === template));
         saveAndRender();
     }
 
