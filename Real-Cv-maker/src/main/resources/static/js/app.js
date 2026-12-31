@@ -1,24 +1,37 @@
 (() => {
-    const storageKey = "forma-cv-v1";
+    const storageKey = "forma-cv-v2";
     const defaults = {
-        name: "Jordan Davis",
-        title: "Product Designer",
-        email: "jordan.davis@email.com",
-        phone: "",
-        location: "Brooklyn, NY",
-        website: "jordandavis.design",
-        summary: "Curious product designer focused on making digital experiences feel effortless. I bring clarity to complex problems and care deeply about the details.",
-        skills: ["Figma", "Prototyping", "Design systems", "Research", "Accessibility"],
+        name: "MD. TANBIRUL AREFIN",
+        title: "Web Developer | Java Developer",
+        email: "tanbirularefin67@gmail.com",
+        phone: "01791871581",
+        location: "Bangladesh",
+        website: "linkedin.com/in/md-tanbirul-arefin",
+        summary: "Computer Science & Engineering student and self-taught Web & Java Developer with hands-on experience building responsive websites and a strong foundation in Java, C, C++ and backend development. Delivered 5+ freelance client projects and collaborated on a full-stack e-commerce web application.",
+        skills: ["Java", "JavaScript", "React.js", "Node.js", "HTML5", "CSS3", "Tailwind CSS", "Spring Boot", "MySQL", "Git & GitHub", "Figma", "Canva"],
         template: "modern",
         hiddenSections: [],
         hiddenFields: [],
-        customContacts: [],
-        customSections: [],
-        experience: [
-            { role: "Senior Product Designer", company: "Brightside Studio", dates: "2022 — Now", highlights: ["Led the redesign of a core customer journey, improving activation by 28%."] },
-            { role: "Product Designer", company: "Northstar", dates: "2019 — 2022", highlights: ["Built accessible, responsive experiences for a growing product team."] }
+        customContacts: [
+            { label: "GitHub", value: "github.com/tanbirul-arefin" }
         ],
-        education: [{ degree: "BFA, Communication Design", school: "Parsons School of Design", dates: "2019", highlights: [] }]
+        customSections: [
+            { id: "projects", title: "Projects", items: ["Personal Portfolio Website | March 2024 - April 2024", "E-commerce Web Application | Team Project", "ATTIRIC E-commerce Project", "Dream Event Planners"] },
+            { id: "certifications", title: "Certifications", items: ["Frontend Development with JavaScript - Coursera (2023)", "Graphic Design Fundamentals - Canva / Coursera (2023)", "WordPress Website Development - Skillshare (2024)"] },
+            { id: "achievements", title: "Achievements & Activities", items: ["Diploma Programming Contest - Participant & Awardee (2022)", "Vice President (Volunteer), DPI Club (2023)", "DIU Takeoff & Math Olympiad - Participant / Awardee (2025)"] },
+            { id: "languages", title: "Languages", items: ["English", "Hindi", "Bengali (Native)"] },
+            { id: "tools", title: "Development Environment & Tools", items: ["VS Code, IntelliJ IDEA, Eclipse IDE", "Spring Boot, Node.js, npm", "MySQL Workbench, Postman, Git & GitHub", "XAMPP / WAMP, Figma, Canva"] }
+        ],
+        experience: [
+            { role: "Freelance Web Developer", company: "Self-employed", dates: "Present", place: "", highlights: ["Developed 5+ responsive websites for local clients using HTML, CSS, JavaScript, and Tailwind CSS.", "Implemented interactive UI features and functional contact forms."] },
+            { role: "Administrative & Technical Support Associate", company: "Computer Programming Club (CPC) / SBSF", dates: "Present", place: "Daffodil International University", highlights: ["Maintained and updated student databases using Advanced Excel and Google Sheets with zero-error documentation.", "Drafted notices, meeting minutes, and formatted academic reports."] },
+            { role: "Event Coordinator & Public Relations Executive", company: "Daffodil International University", dates: "Present", place: "", highlights: ["Designed posters, banners, and presentation slides using Canva and Figma.", "Coordinated workshops and seminars for 200+ participants."] }
+        ],
+        education: [
+            { degree: "B.Sc. in Computer Science & Engineering (Running)", school: "Daffodil International University", dates: "2024 — Present", place: "", highlights: [] },
+            { degree: "Diploma in Computer Technology", school: "Dhaka Polytechnic Institute", dates: "2019 — 2023", place: "CGPA: 3.65", highlights: [] },
+            { degree: "Secondary School Certificate (Science)", school: "Joypurhat Siddikia Kamel Model Madrasha", dates: "2019", place: "GPA: 5.00", highlights: [] }
+        ]
     };
     const form = document.getElementById("cv-form");
     const preview = document.getElementById("resume-preview");
@@ -177,8 +190,31 @@
         document.getElementById("template-gallery").innerHTML = templates.map(template =>
             `<button class="gallery-card" type="button" data-template-link="${template.id}" aria-label="Choose ${template.name} template">
                 <span class="gallery-sheet ${template.layout}-sheet" data-template="${template.id}">
-                    <b>YOUR NAME</b><i>${template.name.toUpperCase()} · YOUR TITLE</i><hr>
-                    <span></span><span></span><span></span><span></span>
+                    <span class="gallery-preview">
+                        <span class="gallery-preview-header">
+                            <b>MD. Tanbirul Arefin</b>
+                            <i>Web & Java Developer</i>
+                        </span>
+                        <span class="gallery-preview-contact">tanbirularefin67@gmail.com · 01791871581</span>
+                        <span class="gallery-preview-rule"></span>
+                        <span class="gallery-preview-grid">
+                            <span class="gallery-preview-main">
+                                <b>PROFILE</b>
+                                <em>Web & Java Developer focused on responsive websites and reliable backend solutions.</em>
+                                <b>EXPERIENCE</b>
+                                <strong>Freelance Web Developer</strong>
+                                <small>Present</small>
+                                <em>Developed 5+ responsive client websites.</em>
+                                <b>EDUCATION</b>
+                                <strong>B.Sc. in Computer Science & Engineering</strong>
+                                <small>DIU · 2024 — Present</small>
+                            </span>
+                            <span class="gallery-preview-side">
+                                <b>SKILLS</b>
+                                <span>Java</span><span>JavaScript</span><span>React.js</span><span>Spring Boot</span>
+                            </span>
+                        </span>
+                    </span>
                 </span>
                 <span class="gallery-label"><b>${template.name}</b><small>${template.description}</small></span>
             </button>`
