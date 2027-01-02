@@ -36,17 +36,20 @@
     const form = document.getElementById("cv-form");
     const preview = document.getElementById("resume-preview");
     const builder = document.getElementById("builder");
+    const templatePreviewDialog = document.getElementById("template-preview-dialog");
+    const templatePreviewTitle = document.getElementById("template-preview-title");
+    const templatePreviewPaper = document.getElementById("template-preview-paper");
     const landingSections = [...document.querySelectorAll(".hero, .how-section, .templates-section, .cta-band")];
     const sectionNames = { personal: "Personal information", profile: "Profile", experience: "Experience", education: "Education", skills: "Skills" };
     const templates = [
-        { id: "modern", name: "Modern", description: "Clean & confident", layout: "modern" },
-        { id: "classic", name: "Classic", description: "Timeless & clear", layout: "classic" },
-        { id: "editorial", name: "Editorial", description: "Distinct & considered", layout: "editorial" },
-        { id: "stockholm", name: "Stockholm", description: "Quiet & minimal", layout: "minimal" },
-        { id: "executive", name: "Executive", description: "Strong & polished", layout: "bold" },
-        { id: "monochrome", name: "Monochrome", description: "Simple black & white", layout: "monochrome" },
-        { id: "focus", name: "Focus", description: "Made for clarity", layout: "focus" },
-        { id: "meridian", name: "Meridian", description: "Balanced & modern", layout: "meridian" },
+        { id: "modern", name: "Skill-Based", description: "ATS-friendly, skills first", layout: "atlas", badge: "ATS" },
+        { id: "classic", name: "Minimalist", description: "Clean, open and focused", layout: "minimal", badge: "Popular" },
+        { id: "editorial", name: "Hybrid", description: "Skills and experience in balance", layout: "meridian" },
+        { id: "stockholm", name: "Traditional", description: "Classic chronological format", layout: "classic" },
+        { id: "executive", name: "General", description: "A versatile all-purpose CV", layout: "modern" },
+        { id: "monochrome", name: "IT", description: "Technical skills made clear", layout: "focus" },
+        { id: "focus", name: "Tech", description: "Modern layout for tech roles", layout: "coastal", badge: "Popular" },
+        { id: "meridian", name: "Combined", description: "A complete, detailed profile", layout: "bold" },
         { id: "horizon", name: "Horizon", description: "A fresh perspective", layout: "horizon" },
         { id: "studio", name: "Studio", description: "Creative & open", layout: "studio" },
         { id: "atlas", name: "Atlas", description: "Confident & compact", layout: "atlas" },
@@ -188,8 +191,11 @@
             </button>`
         ).join("");
         document.getElementById("template-gallery").innerHTML = templates.map(template =>
-            `<button class="gallery-card" type="button" data-template-link="${template.id}" aria-label="Choose ${template.name} template">
-                <span class="gallery-sheet ${template.layout}-sheet" data-template="${template.id}">
+            `<article class="gallery-card" data-gallery-card="${template.id}">
+                <span class="gallery-badge" aria-hidden="true">✦</span>
+                ${template.badge ? `<span class="gallery-type-tag">${template.badge}</span>` : ""}
+                <button class="gallery-sheet-button" type="button" data-template-link="${template.id}" aria-label="Customize ${template.name} CV template">
+                    <span class="gallery-sheet ${template.layout}-sheet" data-template="${template.id}">
                     <span class="gallery-preview">
                         <span class="gallery-preview-header">
                             <b>MD. Tanbirul Arefin</b>
@@ -215,9 +221,15 @@
                             </span>
                         </span>
                     </span>
-                </span>
+                    <span class="gallery-customize">Customize <span aria-hidden="true">→</span></span>
+                    <span class="gallery-pdf-badge" aria-hidden="true">PDF</span>
+                    </span>
+                </button>
+                <button class="gallery-zoom" type="button" data-preview-template="${template.id}" aria-label="View larger preview of ${template.name}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
+                </button>
                 <span class="gallery-label"><b>${template.name}</b><small>${template.description}</small></span>
-            </button>`
+            </article>`
         ).join("");
     }
 
@@ -403,6 +415,26 @@
         setTemplate(button.dataset.templateLink);
         showBuilder();
     }));
+    document.querySelectorAll("[data-preview-template]").forEach(button => button.addEventListener("click", () => {
+        const template = templates.find(option => option.id === button.dataset.previewTemplate);
+        const card = document.querySelector(`[data-gallery-card="${button.dataset.previewTemplate}"]`);
+        if (!template || !card) return;
+        templatePreviewTitle.textContent = `${template.name} template`;
+        templatePreviewPaper.dataset.template = template.id;
+        templatePreviewPaper.className = `template-dialog-paper ${template.layout}-sheet`;
+        templatePreviewPaper.innerHTML = card.querySelector(".gallery-preview").outerHTML;
+        templatePreviewDialog.dataset.template = template.id;
+        templatePreviewDialog.showModal();
+    }));
+    templatePreviewDialog.querySelector(".template-preview-close").addEventListener("click", () => templatePreviewDialog.close());
+    document.getElementById("template-preview-customize").addEventListener("click", () => {
+        setTemplate(templatePreviewDialog.dataset.template);
+        templatePreviewDialog.close();
+        showBuilder();
+    });
+    templatePreviewDialog.addEventListener("click", event => {
+        if (event.target === templatePreviewDialog) templatePreviewDialog.close();
+    });
     document.querySelectorAll("[data-start]").forEach(link => link.addEventListener("click", event => {
         event.preventDefault();
         showBuilder();
